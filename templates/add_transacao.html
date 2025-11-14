@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Adicionar {{ tipo.capitalize() }}</title>
+</head>
+<body>
+    <h1>Cadastrar {{ tipo.capitalize() }}</h1>
+    <a href="{{ url_for('index') }}">Voltar para o Dashboard</a>
+    
+    <form method="POST">
+        <label for="descricao">Descrição:</label>
+        <input type="text" id="descricao" name="descricao" required><br><br>
+
+        <label for="valor">Valor (R$):</label>
+        <input type="number" id="valor" name="valor" step="0.01" required><br><br>
+        
+        <label for="data">Data:</label>
+        <input type="date" id="data" name="data" value="{{ now().strftime('%Y-%m-%d') }}" required><br><br>
+        
+        {% if tipo == 'despesa' %}
+            <label for="categoria">Categoria:</label>
+            <select id="categoria" name="categoria" required>
+                <option value="Alimentação">Alimentação</option>
+                <option value="Moradia">Moradia</option>
+                <option value="Transporte">Transporte</option>
+                <option value="Lazer">Lazer</option>
+                <option value="Educação">Educação</option>
+                <option value="Outros">Outros</option>
+            </select><br><br>
+        {% endif %}
+
+        <button type="submit">Cadastrar {{ tipo.capitalize() }}</button>
+    </form>
+</body>
+</html>

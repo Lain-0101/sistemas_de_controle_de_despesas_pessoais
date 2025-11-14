@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Controle Financeiro{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2>Visão Geral do Mês</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-3 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted">Saldo</h6>
+                    <h3 class="card-title text-success">
+                        R$ {{ "%.2f"|format(saldo_atual if saldo_atual is defined else 0) }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted">Total Gasto (Mês)</h6>
+                    <h3 class="card-title text-danger">
+                         R$ {{ "%.2f"|format(despesas_total_mes if despesas_total_mes is defined else 0) }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted">Saldo Restante</h6>
+                    <h3 class="card-title text-primary">
+                        R$ {{ "%.2f"|format(saldo_restante if saldo_restante is defined else 0) }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="card shadow-sm bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Ações</h5>
+                    <a href="{{ url_for('add_transacao', tipo='despesa') }}" class="btn btn-light btn-sm mt-2">
+                        + Adicionar Despesa
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    Últimas Receitas
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for r in receitas %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ r.descricao }}
+                            <span class="badge bg-success">R$ {{ "%.2f"|format(r.valor) }}</span>
+                        </li>
+                    {% else %}
+                        <li class="list-group-item text-muted">Nenhuma receita recente.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    Últimas Despesas
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for d in despesas %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ d.descricao }} ({{ d.categoria }})
+                            <span class="badge bg-danger">R$ {{ "%.2f"|format(d.valor) }}</span>
+                        </li>
+                    {% else %}
+                        <li class="list-group-item text-muted">Nenhuma despesa recente.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

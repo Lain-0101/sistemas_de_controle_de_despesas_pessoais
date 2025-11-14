@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Adicionar {{ tipo.capitalize() }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Cadastrar Nova {{ tipo.capitalize() }}</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="descricao" class="form-label">Descrição:</label>
+                            <input type="text" class="form-control" id="descricao" name="descricao" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="valor" class="form-label">Valor (R$):</label>
+                            <input type="number" class="form-control" id="valor" name="valor" step="0.01" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="data" class="form-label">Data:</label>
+                            <input type="date" class="form-control" id="data" name="data" value="{{ now().strftime('%Y-%m-%d') }}" required>
+                        </div>
+                        
+                        {% if tipo == 'despesa' %}
+                            <div class="mb-3">
+                                <label for="categoria" class="form-label">Categoria:</label>
+                                <select class="form-select" id="categoria" name="categoria" required>
+                                    <option value="Alimentação">Alimentação</option>
+                                    <option value="Moradia">Moradia</option>
+                                    <option value="Transporte">Transporte</option>
+                                    <option value="Lazer">Lazer</option>
+                                    <option value="Educação">Educação</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                            </div>
+                        {% endif %}
+
+                        <button type="submit" class="btn btn-success mt-3">Cadastrar {{ tipo.capitalize() }}</button>
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary mt-3">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
