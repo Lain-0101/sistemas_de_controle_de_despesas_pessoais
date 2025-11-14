@@ -4,26 +4,25 @@ from datetime import datetime
 from decimal import Decimal
 import calendar
 
-# Configuração da Aplicação
+
 app = Flask(__name__)
-# Chave secreta necessária para usar flash messages
 app.secret_key = 'uma_chave_secreta_e_forte_para_flash_messages'
 
-# --- Funções de Conexão e Interação com o Banco de Dados ---
+
 def db_conn():
     """Tenta estabelecer a conexão com o PostgreSQL."""
     try:
         conn = psycopg2.connect(
             database="flask_db",
-            host="localhost",
-            user="postgres",
-            password="1234",
-            port="5432"
+            host="",
+            user="",
+            password="",
+            port=""
         )
         return conn
     except psycopg2.Error as e:
         print(f"Erro de conexão com o BD: {e}")
-        flash('Erro de conexão com o banco de dados. Verifique a configuração.', 'danger')
+        # flash('Erro de conexão com o banco de dados. Verifique a configuração.', 'danger')
         return None
 
 def fetch_all(query, params=None):
@@ -40,7 +39,7 @@ def fetch_all(query, params=None):
         return data
     except psycopg2.Error as e:
         print(f"Erro ao consultar o BD: {e}")
-        conn.close()
+        if conn: conn.close()
         return []
 
 def execute_commit(query, params):
@@ -56,19 +55,44 @@ def execute_commit(query, params):
         return True
     except psycopg2.Error as e:
         print(f"Erro ao executar comando SQL: {e}")
-        conn.rollback()
-        conn.close()
+        if conn: conn.rollback()
+        if conn: conn.close()
         return False
 
 # --- Rotas Principais ---
 
 @app.route('/')
 def index():
-    """Página inicial: exibe últimas transações e links de ações."""
+    """Página inicial: exibe últimas transações e o resumo financeiro do mês atual."""
+    
+    # 1. Definir o filtro do mês atual
+    mes_ano_ref = datetime.now().strftime('%Y-%m')
+    sql_filter = "TO_CHAR(data, 'YYYY-MM') = %s"
+
+    # 2. CALCULAR TOTAIS (Para a rota /relatorio e para o dashboard se necessário)
+    total_receitas_res = fetch_all(f"SELECT COALESCE(SUM(valor), 0) AS total FROM receitas WHERE {sql_filter}", (mes_ano_ref,))
+    total_receitas = total_receitas_res[0]['total'] if total_receitas_res else Decimal(0)
+
+    total_despesas_res = fetch_all(f"SELECT COALESCE(SUM(valor), 0) AS total FROM despesas WHERE {sql_filter}", (mes_ano_ref,))
+    total_despesas = total_despesas_res[0]['total'] if total_despesas_res else Decimal(0)
+    
+    # 3. CALCULAR SALDO
+    saldo_atual = total_receitas - total_despesas
+    
+    # 4. BUSCAR ÚLTIMAS TRANSAÇÕES
     receitas = fetch_all("SELECT id, descricao, valor, data FROM receitas ORDER BY data DESC LIMIT 5")
     despesas = fetch_all("SELECT id, descricao, valor, data, categoria FROM despesas ORDER BY data DESC LIMIT 5")
-   
-    return render_template('index.html', receitas=receitas, despesas=despesas)
+    
+    # 5. RENDERIZAR E PASSAR TODOS OS DADOS
+    return render_template(
+        'index.html', 
+        receitas=receitas, 
+        despesas=despesas,
+       
+        saldo_atual=saldo_atual,
+        total_despesas=total_despesas,
+        total_receitas=total_receitas 
+    )
 
 # --- Rotas CRUD (Criar) ---
 
@@ -87,7 +111,7 @@ def add_transacao(tipo):
             if tipo == 'receita':
                 query = "INSERT INTO receitas (descricao, valor, data) VALUES (%s, %s, %s)"
                 params = (descricao, valor, data_str)
-            else: # despesa
+            else: 
                 categoria = request.form['categoria']
                 query = "INSERT INTO despesas (descricao, valor, data, categoria) VALUES (%s, %s, %s, %s)"
                 params = (descricao, valor, data_str, categoria)
@@ -100,24 +124,26 @@ def add_transacao(tipo):
         except Exception as e:
             flash(f'Erro de processamento no formulário: {e}', 'danger')
             
-        return redirect(url_for('index'))
+        return redirect(url_for('view_transacoes', tipo=tipo + 's')) 
         
-    # GET: Renderiza o formulário, passando a função datetime.now para o template (CORREÇÃO DE 'now' is undefined)
+  
     return render_template('add_transacao.html', tipo=tipo, now=datetime.now) 
 
-# --- Rotas CRUD  ---
+# --- Rotas CRUD (Ler e Gerenciar) ---
 
 @app.route('/view/<tipo>')
 def view_transacoes(tipo):
     """Lista todas as Receitas ou Despesas."""
     if tipo == 'receitas':
         data = fetch_all("SELECT id, descricao, valor, data FROM receitas ORDER BY data DESC")
+        titulo = "Gerenciar Receitas"
     elif tipo == 'despesas':
         data = fetch_all("SELECT id, descricao, valor, data, categoria FROM despesas ORDER BY data DESC")
+        titulo = "Gerenciar Despesas"
     else:
         return redirect(url_for('index'))
         
-    return render_template('view_transacoes.html', tipo=tipo, data=data)
+    return render_template('view_transacoes.html', tipo=tipo, data=data, titulo=titulo)
 
 # --- Rotas CRUD (Atualizar) ---
 
@@ -138,7 +164,7 @@ def edit_transacao(tipo, id):
             if tipo == 'receita':
                 query = f"UPDATE {table} SET descricao=%s, valor=%s, data=%s WHERE id=%s"
                 params = (descricao, valor, data_str, id)
-            else: # despesa
+            else: 
                 categoria = request.form['categoria']
                 query = f"UPDATE {table} SET descricao=%s, valor=%s, data=%s, categoria=%s WHERE id=%s"
                 params = (descricao, valor, data_str, categoria, id)
@@ -153,7 +179,7 @@ def edit_transacao(tipo, id):
             
         return redirect(url_for('view_transacoes', tipo=table))
     
-    # GET: Carrega os dados atuais
+    
     transacao = fetch_all(f"SELECT * FROM {table} WHERE id = %s", (id,))
     if not transacao:
         flash(f'{tipo.capitalize()} não encontrada.', 'danger')
@@ -185,9 +211,10 @@ def delete_transacao(tipo, id):
 # --- Rota de Relatório Mensal ---
 
 @app.route('/relatorio', defaults={'mes_ano': None})
-@app.route('/relatorio/<mes_ano>') # Formato esperado: YYYY-MM
+@app.route('/relatorio/<mes_ano>') 
 def relatorio(mes_ano):
     """Gera o relatório de receitas, despesas e saldo para um mês."""
+   
     if mes_ano is None:
         mes_ano_ref = datetime.now().strftime('%Y-%m')
     else:
@@ -231,6 +258,7 @@ def relatorio(mes_ano):
         saldo=saldo,
         categorias_resumo=categorias_resumo
     )
+
 
 if __name__ == '__main__':
     app.run(debug=True)

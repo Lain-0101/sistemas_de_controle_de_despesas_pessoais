@@ -11,56 +11,13 @@
     </div>
 
     <div class="row">
-        <div class="col-md-3 mb-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h6 class="card-subtitle mb-2 text-muted">Saldo</h6>
-                    <h3 class="card-title text-success">
-                        R$ {{ "%.2f"|format(saldo_atual if saldo_atual is defined else 0) }}
-                    </h3>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-md-3 mb-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h6 class="card-subtitle mb-2 text-muted">Total Gasto (Mês)</h6>
-                    <h3 class="card-title text-danger">
-                         R$ {{ "%.2f"|format(despesas_total_mes if despesas_total_mes is defined else 0) }}
-                    </h3>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-md-3 mb-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h6 class="card-subtitle mb-2 text-muted">Saldo Restante</h6>
-                    <h3 class="card-title text-primary">
-                        R$ {{ "%.2f"|format(saldo_restante if saldo_restante is defined else 0) }}
-                    </h3>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3 mb-4">
-            <div class="card shadow-sm bg-info text-white">
-                <div class="card-body">
-                    <h5 class="card-title">Ações</h5>
-                    <a href="{{ url_for('add_transacao', tipo='despesa') }}" class="btn btn-light btn-sm mt-2">
-                        + Adicionar Despesa
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <div class="row">
         <div class="col-md-6">
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-light">
+            <div class="card shadow-sm mb-4 border-0">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
                     Últimas Receitas
+                    <a href="{{ url_for('add_transacao', tipo='receita') }}" class="btn btn-sm btn-success">
+                        + Cadastrar Receita
+                    </a>
                 </div>
                 <ul class="list-group list-group-flush">
                     {% for r in receitas %}
@@ -76,9 +33,12 @@
         </div>
 
         <div class="col-md-6">
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-light">
+            <div class="card shadow-sm mb-4 border-0">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
                     Últimas Despesas
+                    <a href="{{ url_for('add_transacao', tipo='despesa') }}" class="btn btn-sm btn-danger">
+                        + Cadastrar Despesa
+                    </a>
                 </div>
                 <ul class="list-group list-group-flush">
                     {% for d in despesas %}

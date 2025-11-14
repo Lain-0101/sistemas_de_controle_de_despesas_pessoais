@@ -3,10 +3,10 @@ from psycopg2 import sql
 
 
 DB_NAME = "flask_db"
-DB_USER = "postgres"
-DB_PASS = "1234"
-DB_HOST = "localhost"
-DB_PORT = "5432"
+DB_USER = ""
+DB_PASS = ""
+DB_HOST = ""
+DB_PORT = ""
 
 def create_tables():
     
