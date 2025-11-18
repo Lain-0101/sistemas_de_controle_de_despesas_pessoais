@@ -2,11 +2,11 @@ import psycopg2
 from psycopg2 import sql
 
 
-DB_NAME = "flask_db"
-DB_USER = ""
-DB_PASS = ""
-DB_HOST = ""
-DB_PORT = ""
+DB_NAME = "postgres"
+DB_USER = "localhost"
+DB_PASS = "postgres"
+DB_HOST = "1234"
+DB_PORT = "5432"
 
 def create_tables():
     

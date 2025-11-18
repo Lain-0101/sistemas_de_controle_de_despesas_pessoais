@@ -13,11 +13,11 @@ def db_conn():
     """Tenta estabelecer a conexão com o PostgreSQL."""
     try:
         conn = psycopg2.connect(
-            database="flask_db",
-            host="",
-            user="",
-            password="",
-            port=""
+            database="postgres",
+            host="localhost",
+            user="postgres",
+            password="1234",
+            port="5432"
         )
         return conn
     except psycopg2.Error as e:
@@ -69,7 +69,7 @@ def index():
     mes_ano_ref = datetime.now().strftime('%Y-%m')
     sql_filter = "TO_CHAR(data, 'YYYY-MM') = %s"
 
-    # 2. CALCULAR TOTAIS (Para a rota /relatorio e para o dashboard se necessário)
+    # 2. CALCULAR TOTAIS 
     total_receitas_res = fetch_all(f"SELECT COALESCE(SUM(valor), 0) AS total FROM receitas WHERE {sql_filter}", (mes_ano_ref,))
     total_receitas = total_receitas_res[0]['total'] if total_receitas_res else Decimal(0)
 
@@ -100,12 +100,20 @@ def index():
 def add_transacao(tipo):
     """Adiciona uma nova Receita ou Despesa."""
     if tipo not in ['receita', 'despesa']:
+        
         return redirect(url_for('index'))
 
     if request.method == 'POST':
         try:
             descricao = request.form['descricao']
-            valor = Decimal(request.form['valor']) 
+            
+            
+            valor_str = request.form['valor']
+
+            valor_str = valor_str.replace(',', '.') 
+            valor = Decimal(valor_str) 
+           
+            
             data_str = request.form['data']
             
             if tipo == 'receita':
@@ -119,15 +127,18 @@ def add_transacao(tipo):
             if execute_commit(query, params):
                 flash(f'{tipo.capitalize()} cadastrada com sucesso!', 'success')
             else:
+                
                 flash(f'Falha ao cadastrar {tipo}.', 'danger')
                 
         except Exception as e:
+           
             flash(f'Erro de processamento no formulário: {e}', 'danger')
+            print(f"Erro detalhado no formulário/conversão: {e}") 
             
         return redirect(url_for('view_transacoes', tipo=tipo + 's')) 
         
-  
-    return render_template('add_transacao.html', tipo=tipo, now=datetime.now) 
+    return render_template('add_transacao.html', tipo=tipo, now=datetime.now)
+
 
 # --- Rotas CRUD (Ler e Gerenciar) ---
 

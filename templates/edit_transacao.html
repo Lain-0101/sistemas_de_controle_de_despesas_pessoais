@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Editar {{ tipo.capitalize() }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">Editar {{ tipo.capitalize() }} ID: {{ transacao.id }}</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="descricao" class="form-label">Descrição:</label>
+                            <input type="text" class="form-control" id="descricao" name="descricao" value="{{ transacao.descricao }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="valor" class="form-label">Valor (R$):</label>
+                            <input type="number" class="form-control" id="valor" name="valor" step="0.01" value="{{ '%.2f'|format(transacao.valor) }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="data" class="form-label">Data:</label>
+                            <input type="date" class="form-control" id="data" name="data" value="{{ transacao.data_formatada }}" required>
+                        </div>
+                        
+                        {% if tipo == 'despesa' %}
+                            <div class="mb-3">
+                                <label for="categoria" class="form-label">Categoria:</label>
+                                <select class="form-select" id="categoria" name="categoria" required>
+                                    {% set categorias = ['Alimentação', 'Moradia', 'Transporte', 'Lazer', 'Educação', 'Outros'] %}
+                                    {% for cat in categorias %}
+                                        <option value="{{ cat }}" {% if cat == transacao.categoria %}selected{% endif %}>{{ cat }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        {% endif %}
+
+                        <button type="submit" class="btn btn-warning mt-3">Salvar Alterações</button>
+                        
+                        <a href="{{ url_for('view_transacoes', tipo=tipo + 's') }}" class="btn btn-secondary mt-3">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
